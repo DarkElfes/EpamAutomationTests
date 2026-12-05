@@ -4,42 +4,59 @@ using PracticalTask1.Utils;
 
 namespace PracticalTask1.Tests;
 
+/// <summary>
+/// xUnit creates a new instance of the test class for every test (and every data row), so each test gets its own
+/// browser from this constructor. Dispose closes the browser after the test.
+/// The test passes Driver into the first page object, and each page passes it on to the page it opens.
+/// </summary>
 public abstract class BaseTest : IDisposable
 {
-    protected IWebDriver Driver;
-    private bool disposedValue;
+    private bool _disposed;
 
     protected BaseTest()
     {
-        Driver = DriverFactory.Create(ConfigReader.GetActiveBrowser());
+        DownloadDirectory = ConfigReader.DownloadDirectory;
+        Directory.CreateDirectory(DownloadDirectory);
+        Driver = DriverFactory.Create(ConfigReader.GetActiveBrowser(), DownloadDirectory);
     }
 
-    protected virtual void Dispose(bool disposing)
+    protected IWebDriver Driver { get; }
+
+    protected string DownloadDirectory { get; }
+
+    /// <summary>Saves HTML, a screenshot and the URL if the test fails, then rethrows.</summary>
+    protected void RunWithDiagnostics(string name, Action test)
     {
-        if (!disposedValue)
+        try
         {
-            if (disposing && Driver != null)
-            {
-                Driver.Quit();
-                Driver.Dispose();
-            }
-
-            // free unmanaged resources (unmanaged objects) and override finalizer
-            // set large fields to null
-            disposedValue = true;
+            test();
         }
-    }
-
-    ~BaseTest()
-    {
-        // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
-        Dispose(disposing: false);
+        catch
+        {
+            Diagnostics.Save(Driver, name);
+            throw;
+        }
     }
 
     public void Dispose()
     {
-        // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
         Dispose(disposing: true);
         GC.SuppressFinalize(this);
     }
-}
+
+    protected virtual void Dispose(bool disposing)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        if (disposing)
+        {
+            Driver.Quit();
+            Driver.Dispose();
+            // Downloaded files are kept so they can be checked after the run
+        }
+
+        _disposed = true;
+    }}

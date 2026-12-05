@@ -7,14 +7,18 @@
 
 | File | Contents |
 |------|----------|
-| `Pages/BasePage.cs` | Shared waits and clicks, the cookie banner (row 1), window switching |
-| `Pages/HomePage.cs` | epam.com: open the site, "Careers" link (row 2) |
+| `Pages/BasePage.cs` | Shared waits and clicks, the cookie banner (row 1), mouse-wheel scrolling (Actions API) |
+| `Pages/HomePage.cs` | epam.com: open the site, "Careers" and "Insights" links (row 2), footer links |
 | `Pages/CareersPage.cs` | "Start your search here" (row 3) |
 | `Pages/JobSearchPage.cs` | careers.epam.com/en/jobs: the search form, filters, results (rows 4–12) |
 | `Pages/VacancyPage.cs` | Vacancy page text (row 13) |
-| `Drivers/DriverFactory.cs` | ChromeDriver setup (`HEADLESS=1` support) |
-| `Drivers/Diagnostics.cs` | Saves HTML, a screenshot and the URL when a test fails |
-| `Tests/CareerSearchTests.cs` | The test itself |
+| `Pages/InsightsPage.cs` | Insights carousel: swipe with Actions API drag, active slide, "Read More" (Task 4) |
+| `Pages/ArticlePage.cs` | Article heading (Task 4) |
+| `Utils/DriverFactory.cs` | Chrome / Edge / Firefox setup from `appsettings.json`, download folder for PDFs |
+| `Utils/Downloads.cs` | Waits until a downloaded file is complete (Task 3) |
+| `Utils/Diagnostics.cs` | Saves HTML, a screenshot and the URL when a test fails |
+| `Tests/BaseTest.cs` | Creates the browser and download folder for each test, closes them after |
+| `Tests/EpamSiteTests.cs` | The only test class: career search (Tasks 1 & 2), file download (Task 3), carousel article (Task 4), all parameterized |
 
 ## Locators table
 

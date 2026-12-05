@@ -8,6 +8,7 @@ public sealed class JobSearchPage(
 {
     private const string RemoteFilterInUrl = "vacancy_type=remote";
     private static readonly TimeSpan FilterApplyTimeout = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan SearchApplyTimeout = TimeSpan.FromSeconds(3);
 
     private static readonly By SearchForm = By.CssSelector("form[aria-label='form']");
     private static readonly By LocationField = By.ClassName("dropdown__input");
@@ -35,19 +36,44 @@ public sealed class JobSearchPage(
 
     public JobSearchPage EnterKeyword(string keyword)
     {
-        var input = WaitVisible(KeywordInput);
-        input.Clear();
-        input.SendKeys(keyword);
         _keyword = keyword;
+        TypeKeyword();
         return this;
     }
 
+    /// <summary>
+    /// The form can re-render after loading and clear the typed keyword,
+    /// so the keyword is re-typed and Search clicked again until the search shows up in the URL.
+    /// </summary>
     public JobSearchPage Search()
     {
-        Click(SearchButton);
-        Wait.Until(d => d.Url.Contains($"search={_keyword}", StringComparison.OrdinalIgnoreCase));
+        Wait.Until(_ =>
+        {
+            if (IsKeywordSearched())
+            {
+                return true;
+            }
+
+            if (!string.Equals(WaitVisible(KeywordInput).GetDomProperty("value"), _keyword, StringComparison.Ordinal))
+            {
+                TypeKeyword();
+            }
+
+            Click(SearchButton);
+            return WaitFor(IsKeywordSearched, SearchApplyTimeout);
+        });
         return this;
     }
+
+    private void TypeKeyword()
+    {
+        var input = WaitVisible(KeywordInput);
+        input.Clear();
+        input.SendKeys(_keyword);
+    }
+
+    private bool IsKeywordSearched() =>
+        Driver.Url.Contains($"search={_keyword}", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// The list re-renders right after a search and can swallow an early click,

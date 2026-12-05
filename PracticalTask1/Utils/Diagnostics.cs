@@ -1,6 +1,6 @@
 using OpenQA.Selenium;
 
-namespace PracticalTask1.Drivers;
+namespace PracticalTask1.Utils;
 
 public static class Diagnostics
 {
