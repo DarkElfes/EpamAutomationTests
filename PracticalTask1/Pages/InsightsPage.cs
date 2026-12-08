@@ -3,7 +3,10 @@ using OpenQA.Selenium.Interactions;
 
 namespace PracticalTask1.Pages;
 
-public sealed class InsightsPage : BasePage
+public sealed class InsightsPage(
+    IWebDriver driver,
+    ILogger logger
+    ) : BasePage(driver, logger)
 {
     private const int SwipeDistance = 600;
 
@@ -13,10 +16,6 @@ public sealed class InsightsPage : BasePage
     private static readonly By SlideTitle = By.CssSelector(".text-ui-23");
     private static readonly By ReadMoreLink = By.CssSelector("a.slider-cta-link");
 
-    public InsightsPage(IWebDriver driver) : base(driver)
-    {
-        Wait.Until(d => d.Url.Contains("/insights", StringComparison.OrdinalIgnoreCase));
-    }
 
     public string ActiveSlideTitle =>
         Wait.Until(d =>
@@ -26,11 +25,13 @@ public sealed class InsightsPage : BasePage
         });
 
     /// <summary>Drags the carousel to the left (a mouse "swipe") and waits for the next slide each time.</summary>
+    [AllureStep("Swipe the carousel {times} times")]
     public InsightsPage SwipeCarousel(int times)
     {
         for (var i = 0; i < times; i++)
         {
             var before = ActiveSlideTitle;
+            Logger.Information("Swipe carousel {Swipe}/{Times} from slide '{Title}'", i + 1, times, before);
             var carousel = WaitVisible(Carousel);
             new Actions(Driver)
                 .MoveToElement(carousel)
@@ -45,9 +46,13 @@ public sealed class InsightsPage : BasePage
         return this;
     }
 
+    [AllureStep("Click 'Read More' on the active slide")]
     public ArticlePage ReadMore()
     {
-        Click(() => Driver.FindElement(ActiveSlide).FindElement(ReadMoreLink));
-        return new ArticlePage(Driver);
+        Click("'Read More' on the active slide", () => Driver.FindElement(ActiveSlide).FindElement(ReadMoreLink));
+        return Loaded(new ArticlePage(Driver, Logger));
     }
+
+    protected override void WaitUntilLoaded()
+        => Wait.Until(d => d.Url.Contains("/insights", StringComparison.OrdinalIgnoreCase));
 }

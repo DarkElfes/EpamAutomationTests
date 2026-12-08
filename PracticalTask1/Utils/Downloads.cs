@@ -1,4 +1,3 @@
-using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 
 namespace PracticalTask1.Utils;

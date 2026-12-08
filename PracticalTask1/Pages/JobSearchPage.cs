@@ -1,10 +1,9 @@
-using OpenQA.Selenium;
-
 namespace PracticalTask1.Pages;
 
 public sealed class JobSearchPage(
-    IWebDriver driver
-    ) : BasePage(driver)
+    IWebDriver driver,
+    ILogger logger
+    ) : BasePage(driver, logger)
 {
     private const string RemoteFilterInUrl = "vacancy_type=remote";
     private static readonly TimeSpan FilterApplyTimeout = TimeSpan.FromSeconds(1);
@@ -26,14 +25,17 @@ public sealed class JobSearchPage(
 
     private static By LocationOption(string location) => By.XPath($"//div[contains(@class,'dropdown__option') and normalize-space(.)='{location}']");
 
+    [AllureStep("Select location {location}")]
     public JobSearchPage SelectLocation(string location)
     {
+        Logger.Information("Select location '{Location}'", location);
         var form = WaitVisible(SearchForm);
-        Click(() => form.FindElement(LocationField));
+        Click("Location dropdown", () => form.FindElement(LocationField));
         Click(LocationOption(location));
         return this;
     }
 
+    [AllureStep("Enter keyword {keyword}")]
     public JobSearchPage EnterKeyword(string keyword)
     {
         _keyword = keyword;
@@ -45,8 +47,10 @@ public sealed class JobSearchPage(
     /// The form can re-render after loading and clear the typed keyword,
     /// so the keyword is re-typed and Search clicked again until the search shows up in the URL.
     /// </summary>
+    [AllureStep("Click Search")]
     public JobSearchPage Search()
     {
+        Logger.Information("Search for '{Keyword}'", _keyword);
         Wait.Until(_ =>
         {
             if (IsKeywordSearched())
@@ -56,6 +60,7 @@ public sealed class JobSearchPage(
 
             if (!string.Equals(WaitVisible(KeywordInput).GetDomProperty("value"), _keyword, StringComparison.Ordinal))
             {
+                Logger.Warning("Keyword field was cleared by the page, typing it again");
                 TypeKeyword();
             }
 
@@ -65,12 +70,7 @@ public sealed class JobSearchPage(
         return this;
     }
 
-    private void TypeKeyword()
-    {
-        var input = WaitVisible(KeywordInput);
-        input.Clear();
-        input.SendKeys(_keyword);
-    }
+    private void TypeKeyword() => Type(KeywordInput, _keyword);
 
     private bool IsKeywordSearched() =>
         Driver.Url.Contains($"search={_keyword}", StringComparison.OrdinalIgnoreCase);
@@ -79,8 +79,10 @@ public sealed class JobSearchPage(
     /// The list re-renders right after a search and can swallow an early click,
     /// so the click is retried until the filter appears in the URL.
     /// </summary>
+    [AllureStep("Select the 'Remote' filter")]
     public JobSearchPage SelectRemote()
     {
+        Logger.Information("Select the 'Remote' filter");
         Wait.Until(_ =>
         {
             if (IsRemoteFilterApplied())
@@ -94,14 +96,19 @@ public sealed class JobSearchPage(
         return this;
     }
 
+    [AllureStep("Open the last result")]
     public VacancyPage OpenLastResult()
     {
         Wait.Until(d => d.FindElements(ResultCards).Count > 0);
         var lastCard = WaitVisible(LastResultCard);
-        Click(() => lastCard.FindElement(CardTitleLink));
-        return new VacancyPage(Driver);
+        Logger.Information("Open the last of {Count} results: '{Title}'", Driver.FindElements(ResultCards).Count, lastCard.FindElement(CardTitleLink).Text);
+        Click("Last result title link", () => lastCard.FindElement(CardTitleLink));
+        return Loaded(new VacancyPage(Driver, Logger));
     }
 
     private bool IsRemoteFilterApplied() =>
         Driver.Url.Contains(RemoteFilterInUrl, StringComparison.OrdinalIgnoreCase);
+
+    protected override void WaitUntilLoaded()
+        => Wait.Until(d => d.Url.Contains("/jobs", StringComparison.OrdinalIgnoreCase));
 }

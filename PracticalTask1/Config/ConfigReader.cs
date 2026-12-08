@@ -22,9 +22,19 @@ internal static class ConfigReader
     /// Full path of the download folder. A relative path is resolved from the build output folder (bin/...),
     /// because browsers need an absolute path.
     /// </summary>
-    public static string DownloadDirectory =>
+    public static string DownloadsDirectory =>
         Path.GetFullPath(
-            _config["DownloadDirectory"] ?? throw new InvalidOperationException("DownloadDirectory is not configured."),
+            _config["Directories:Downloads"] ?? throw new InvalidOperationException("DownloadsDirectory is not configured."),
+            AppContext.BaseDirectory);
+
+    public static string LogsDirectory =>
+        Path.GetFullPath(
+            _config["Directories:Logs"] ?? throw new InvalidOperationException("LogsDirectory is not configured."),
+            AppContext.BaseDirectory);
+
+    public static string DiagnosticsDirectory =>
+        Path.GetFullPath(
+            _config["Directories:Diagnostics"] ?? throw new InvalidOperationException("DiagnosticsDirectory is not configured."),
             AppContext.BaseDirectory);
 
     public static BrowserProfile GetActiveBrowser() =>
