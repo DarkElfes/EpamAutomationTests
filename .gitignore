@@ -8,5 +8,17 @@ obj/
 *.user
 *.suo
 
-# Test results
+# Temporary files (e.g. *.csproj.Backup.tmp from Visual Studio)
+*.tmp
+
+# Test results and reports
 TestResults/
+allure-results/
+allure-report/
+
+# Node (Allure 3 CLI if installed locally)
+node_modules/
+
+# Local overrides of settings - never committed
+appsettings.*.local.json
+*.local.runsettings

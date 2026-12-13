@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="TestAutomationFramework.Core/TestAutomationFramework.Core.csproj" />
+  <Project Path="TestAutomationFramework.Application/TestAutomationFramework.Application.csproj" />
+  <Project Path="TestAutomationFramework.Tests/TestAutomationFramework.Tests.csproj" />
+</Solution>

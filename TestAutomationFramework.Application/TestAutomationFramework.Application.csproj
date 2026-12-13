@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Application layer: page objects and components of epam.com, test data models -->
+  <ItemGroup>
+    <ProjectReference Include="..\TestAutomationFramework.Core\TestAutomationFramework.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Referenced directly so [AllureStep] on page methods is woven at build time -->
+    <PackageReference Include="Allure.Net.Commons" Version="2.15.0" />
+  </ItemGroup>
+
+</Project>

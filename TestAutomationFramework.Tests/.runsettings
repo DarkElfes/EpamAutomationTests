@@ -1,0 +1,7 @@
+<RunSettings>
+  <!-- The browser is NOT set here, so it comes from appsettings.json or the TAF_Browser environment variable -->
+  <xUnit>
+    <!-- Use the Allure reporter even if another reporter (e.g. a CI one) is detected -->
+    <ReporterSwitch>allure</ReporterSwitch>
+  </xUnit>
+</RunSettings>

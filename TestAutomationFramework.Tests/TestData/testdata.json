@@ -1,0 +1,10 @@
+{
+  "JobSearch": [
+    { "Location": "All available countries", "Language": "Java" },
+    { "Location": "All available countries", "Language": "Python" }
+  ],
+  "PolicyDocuments": [
+    { "LinkText": "Code of Ethical Conduct (PDF)", "FileName": "Code_of_Ethical_Conduct.pdf" }
+  ],
+  "CarouselSwipes": [ 2, 3 ]
+}
