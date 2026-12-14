@@ -14,7 +14,8 @@ README.md has the full picture (structure, running, browsers, report) – read i
 ## Layer rules
 
 - **Core** knows nothing about epam.com. **Application** = page objects only, no asserts. **Tests** = test classes + data, no locators, no Selenium calls.
-- All browser work goes through `WebDriverWrapper` (it waits, retries stale/intercepted, logs). Pages never hold `IWebElement`, never call `IWebDriver` directly. No `Thread.Sleep` – use `WaitUntil` / `TryWaitUntil`.
+- Pages use the protected methods of `BasePage` (`Click`, `Type`, `WaitUntil`, `WaitVisible`, …); they delegate to `WebDriverWrapper`, which waits, retries stale/intercepted and logs. A new kind of interaction goes into the wrapper + a one-line delegate in `BasePage`. `Driver` in a page is only for passing on to the next page or a component. Pages never hold `IWebElement`, never call `IWebDriver` directly. No `Thread.Sleep` – use `WaitUntil` / `TryWaitUntil`.
+- No browser checks (`if Firefox`) anywhere: a browser difference is solved once in `WebDriverWrapper` for all browsers (see `Click`, `ScrollTo`). Browser-specific options live only in `WebDriverFactory`.
 - Locators: `private static readonly By` fields in the page/component. When adding or changing one, update `TestAutomationFramework.Tests/Locators.md`.
 - New page: `sealed class XPage(WebDriverWrapper driver) : BasePage(driver)`, implement `WaitUntilLoaded()`, navigation methods return `Loaded(new NextPage(Driver))`. Public actions get `[AllureStep("...")]` and return a page (fluent).
 - Assertions only in tests, wrapped in `Check.That("description", () => Assert...)`.
@@ -24,7 +25,7 @@ README.md has the full picture (structure, running, browsers, report) – read i
 
 ## Gotchas
 
-- epam.com is behind Cloudflare: Firefox and headless get "Verify you are human" every time; Chrome too after many runs. A timeout with that screen in the screenshot is not a code bug – use Chrome/Edge, wait and rerun.
+- epam.com is behind Cloudflare: headless is blocked every time, Firefox often, Chrome after many runs; after a burst of runs the whole IP is blocked for an hour or more. The check can replace any page mid-test. On failure `BaseTest` logs "The page is a Cloudflare bot check" – then it is not a code bug: wait and rerun, don't "fix" the test.
 - careers.epam.com rate-limits after a few runs in a row: "Rate limit exceeded" page, or a search with no results (no filters on the page). Check the screenshot in `Diagnostics/` before debugging; wait several minutes before rerunning.
 - The site re-renders after load and can swallow clicks / clear inputs. Fix with a retry loop that checks the result (see `JobSearchPage.Search` / `SelectRemote`), not with longer timeouts.
 - `xunit.runner.visualstudio` is pinned to 2.8.2 on purpose – 3.x breaks Allure.Xunit. Don't upgrade it.

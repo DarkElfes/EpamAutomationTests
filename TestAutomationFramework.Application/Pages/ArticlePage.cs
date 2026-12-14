@@ -7,13 +7,13 @@ public sealed class ArticlePage(WebDriverWrapper driver) : BasePage(driver)
 
     /// <summary>The first non-empty heading on the page.</summary>
     public string Title =>
-        Driver.WaitFor(
-            () => Driver.GetTexts(Heading).Select(t => t.NormalizeSpaces()).FirstOrDefault(t => t.Length > 0),
+        WaitFor(
+            () => GetTexts(Heading).Select(t => t.NormalizeSpaces()).FirstOrDefault(t => t.Length > 0),
             "article has a heading");
 
     protected override void WaitUntilLoaded()
     {
-        Driver.WaitUntil(() => !Driver.Url.TrimEnd('/').EndsWith("/insights", StringComparison.OrdinalIgnoreCase), "the Insights list is left");
+        WaitUntil(() => !Url.TrimEnd('/').EndsWith("/insights", StringComparison.OrdinalIgnoreCase), "the Insights list is left");
         _ = Title;
     }
 }

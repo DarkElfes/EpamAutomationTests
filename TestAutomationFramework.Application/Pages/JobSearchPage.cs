@@ -19,13 +19,13 @@ public sealed class JobSearchPage(WebDriverWrapper driver) : BasePage(driver)
     private static By LocationOption(string location) =>
         By.XPath($"//div[contains(@class,'dropdown__option') and normalize-space(.)='{location}']");
 
-    public bool IsRemoteSelected => Driver.IsSelected(RemoteCheckbox);
+    public bool IsRemoteSelected => IsSelected(RemoteCheckbox);
 
     [AllureStep("Select location {location}")]
     public JobSearchPage SelectLocation(string location)
     {
-        Driver.Click(LocationField);
-        Driver.Click(LocationOption(location));
+        Click(LocationField);
+        Click(LocationOption(location));
         return this;
     }
 
@@ -33,7 +33,7 @@ public sealed class JobSearchPage(WebDriverWrapper driver) : BasePage(driver)
     public JobSearchPage EnterKeyword(string keyword)
     {
         _keyword = keyword;
-        Driver.Type(KeywordInput, keyword);
+        Type(KeywordInput, keyword);
         return this;
     }
 
@@ -44,21 +44,21 @@ public sealed class JobSearchPage(WebDriverWrapper driver) : BasePage(driver)
     [AllureStep("Click Search")]
     public JobSearchPage Search()
     {
-        Driver.WaitUntil(() =>
+        WaitUntil(() =>
         {
             if (IsKeywordSearched())
             {
                 return true;
             }
 
-            if (!string.Equals(Driver.GetProperty(KeywordInput, "value"), _keyword, StringComparison.Ordinal))
+            if (!string.Equals(GetProperty(KeywordInput, "value"), _keyword, StringComparison.Ordinal))
             {
-                Driver.Logger.Warning("Keyword field was cleared by the page, typing it again");
-                Driver.Type(KeywordInput, _keyword);
+                Logger.Warning("Keyword field was cleared by the page, typing it again");
+                Type(KeywordInput, _keyword);
             }
 
-            Driver.Click(SearchButton);
-            return Driver.TryWaitUntil(IsKeywordSearched, Driver.Settings.Timeouts.RetryAttempt, "search is in the URL");
+            Click(SearchButton);
+            return TryWaitUntil(IsKeywordSearched, Settings.Timeouts.RetryAttempt, "search is in the URL");
         }, $"search for '{_keyword}' is applied");
         return this;
     }
@@ -72,7 +72,7 @@ public sealed class JobSearchPage(WebDriverWrapper driver) : BasePage(driver)
     [AllureStep("Select the 'Remote' filter")]
     public JobSearchPage SelectRemote()
     {
-        Driver.WaitUntil(() =>
+        WaitUntil(() =>
         {
             if (IsRemoteFilterApplied())
             {
@@ -81,10 +81,10 @@ public sealed class JobSearchPage(WebDriverWrapper driver) : BasePage(driver)
 
             if (!IsRemoteSelected)
             {
-                Driver.Click(RemoteCheckboxLabel);
+                Click(RemoteCheckboxLabel);
             }
 
-            return Driver.TryWaitUntil(IsRemoteFilterApplied, Driver.Settings.Timeouts.RetryAttempt, "Remote filter is in the URL");
+            return TryWaitUntil(IsRemoteFilterApplied, Settings.Timeouts.RetryAttempt, "Remote filter is in the URL");
         }, "'Remote' filter is applied");
         return this;
     }
@@ -92,22 +92,22 @@ public sealed class JobSearchPage(WebDriverWrapper driver) : BasePage(driver)
     [AllureStep("Open the last result")]
     public VacancyPage OpenLastResult()
     {
-        Driver.WaitVisible(LastResultTitleLink, "search results are shown");
-        Driver.Logger.Information("Open the last result: '{Title}'", Driver.GetText(LastResultTitleLink));
-        Driver.Click(LastResultTitleLink);
+        WaitVisible(LastResultTitleLink, "search results are shown");
+        Logger.Information("Open the last result: '{Title}'", GetText(LastResultTitleLink));
+        Click(LastResultTitleLink);
         return Loaded(new VacancyPage(Driver));
     }
 
     /// <summary>The URL has the keyword URL-encoded (C# → C%23), and "search=Java" must not match "search=JavaScript".</summary>
     private bool IsKeywordSearched()
     {
-        var query = new Uri(Driver.Url).Query.TrimStart('?').Split('&');
+        var query = new Uri(Url).Query.TrimStart('?').Split('&');
         return query.Any(p => p.StartsWith("search=", StringComparison.Ordinal)
             && string.Equals(Uri.UnescapeDataString(p["search=".Length..].Replace('+', ' ')), _keyword, StringComparison.OrdinalIgnoreCase));
     }
 
-    private bool IsRemoteFilterApplied() => Driver.UrlContains(RemoteFilterInUrl);
+    private bool IsRemoteFilterApplied() => UrlContains(RemoteFilterInUrl);
 
     protected override void WaitUntilLoaded() =>
-        Driver.WaitUntil(() => Driver.UrlContains(UrlPart), "job search page is open");
+        WaitUntil(() => UrlContains(UrlPart), "job search page is open");
 }

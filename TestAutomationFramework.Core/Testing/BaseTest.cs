@@ -74,6 +74,7 @@ public abstract class BaseTest : IDisposable
             Logger.Error(ex, "===== FAILED {TestName} [{TestCase}] at {Url}. Diagnostics saved to {Directory} =====",
                 testName, testCase, SafeUrl(), Settings.Directories.Diagnostics);
             AttachFiles(files);
+            WarnIfBotCheck();
             throw;
         }
         finally
@@ -104,6 +105,28 @@ public abstract class BaseTest : IDisposable
         {
             // Release the log file even if closing the browser failed, otherwise the next test can't write to it
             _logger.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// The site's bot protection (Cloudflare) can replace any page, which makes a test fail on a timeout or a wrong text.
+    /// Says so in the log, so such a failure is not taken for a bug in the test.
+    /// </summary>
+    private void WarnIfBotCheck()
+    {
+        try
+        {
+            var page = Driver.PageSource;
+            // Texts of the check page itself (a real page can load Cloudflare scripts too, e.g. for a form captcha)
+            if (page.Contains("Performing security verification", StringComparison.OrdinalIgnoreCase)
+                || page.Contains("Verify you are human", StringComparison.OrdinalIgnoreCase))
+            {
+                Logger.Warning("The page is a Cloudflare bot check, not the site: the browser was blocked. Wait a few minutes and run again.");
+            }
+        }
+        catch (Exception ex) when (ex is OpenQA.Selenium.WebDriverException or InvalidOperationException)
+        {
+            // Best-effort hint only: never hide the original failure
         }
     }
 

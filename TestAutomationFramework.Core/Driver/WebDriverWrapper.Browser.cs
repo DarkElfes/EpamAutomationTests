@@ -83,11 +83,21 @@ public sealed partial class WebDriverWrapper
 
     public bool UrlContains(string text) => Driver.Url.Contains(text, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Scrolls with the mouse wheel (Actions API) until the element is in the viewport.</summary>
+    /// <summary>
+    /// Scrolls with the mouse wheel (Actions API) until the element is in the middle of the viewport.
+    /// Scrolls by the element's distance from the viewport centre rather than with ScrollToElement:
+    /// geckodriver rejects ScrollToElement for an element far below the screen (MoveTargetOutOfBoundsException).
+    /// </summary>
     public void ScrollTo(By locator)
     {
         Logger.Information("Scroll to {Locator}", locator);
-        Act(() => new Actions(Driver).ScrollToElement(Find(locator)).Perform());
+        Act(() =>
+        {
+            var distance = Convert.ToInt32(((IJavaScriptExecutor)Driver).ExecuteScript(
+                "const r = arguments[0].getBoundingClientRect(); return Math.round(r.top + r.height / 2 - window.innerHeight / 2);",
+                Find(locator)));
+            new Actions(Driver).ScrollByAmount(0, distance).Perform();
+        });
     }
 
     public byte[] TakeScreenshot() => ((ITakesScreenshot)Driver).GetScreenshot().AsByteArray;

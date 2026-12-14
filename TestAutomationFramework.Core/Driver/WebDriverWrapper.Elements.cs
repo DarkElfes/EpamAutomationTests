@@ -8,10 +8,33 @@ namespace TestAutomationFramework.Core.Driver;
 /// </summary>
 public sealed partial class WebDriverWrapper
 {
+    /// <summary>
+    /// Brings the element to the middle of the viewport, then clicks it. Browsers differ in how they scroll
+    /// an element into view before a click (geckodriver gives up on some elements Chrome reaches), so the wrapper does it itself.
+    /// </summary>
     public void Click(By locator)
     {
         Logger.Information("Click {Locator}", locator);
-        Act(() => Find(locator).Click());
+        Act(() =>
+        {
+            var element = Find(locator);
+            ((IJavaScriptExecutor)Driver).ExecuteScript("arguments[0].scrollIntoView({block: 'center', inline: 'nearest'});", element);
+            element.Click();
+        });
+    }
+
+    /// <summary>Waits until the element stops moving (e.g. a slide animation has finished), so a click lands where it should.</summary>
+    public void WaitUntilStill(By locator, string description)
+    {
+        Logger.Debug("Wait until {Element} stops moving", description);
+        System.Drawing.Point? last = null;
+        CreateWait(Settings.Timeouts.Default).Until(_ =>
+        {
+            var current = Find(locator).Location;
+            var still = current == last;
+            last = current;
+            return still;
+        });
     }
 
     /// <summary>Clicks if the element shows up within the optional-element timeout, otherwise moves on.</summary>

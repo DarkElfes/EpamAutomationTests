@@ -1,7 +1,7 @@
 # Locators
 
 All locators live in the page objects of `TestAutomationFramework.Application` (`Pages/`, `Components/`).
-Pages pass them to `WebDriverWrapper` and never hold `IWebElement` themselves.
+Pages pass them to the interaction methods of `BasePage` (click, type, wait) and never hold `IWebElement` themselves.
 
 ## Career search (previous module, Tasks 1 & 2)
 

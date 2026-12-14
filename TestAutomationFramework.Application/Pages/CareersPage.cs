@@ -14,7 +14,7 @@ public sealed class CareersPage(WebDriverWrapper driver) : BasePage(driver)
     [AllureStep("Click 'Start your search here'")]
     public JobSearchPage StartSearch()
     {
-        Driver.Click(StartSearchButton);
+        Click(StartSearchButton);
         new CookieBanner(Driver).AcceptIfShown();
         return Loaded(new JobSearchPage(Driver));
     }
@@ -22,7 +22,7 @@ public sealed class CareersPage(WebDriverWrapper driver) : BasePage(driver)
     /// <summary>The URL alone is not enough: a bot check (Cloudflare) is shown at the same URL.</summary>
     protected override void WaitUntilLoaded()
     {
-        Driver.WaitUntil(() => Driver.UrlContains(UrlPart), "Careers page URL is open");
-        Driver.WaitVisible(StartSearchButton, "'Start your search' button is visible");
+        WaitUntil(() => UrlContains(UrlPart), "Careers page URL is open");
+        WaitVisible(StartSearchButton, "'Start your search' button is visible");
     }
 }

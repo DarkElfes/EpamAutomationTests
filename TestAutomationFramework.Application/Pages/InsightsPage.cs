@@ -11,9 +11,9 @@ public sealed class InsightsPage(WebDriverWrapper driver) : BasePage(driver)
     private static readonly By ActiveSlideReadMore = By.CssSelector(".slider-ui-23 .owl-item.active a.slider-cta-link");
 
     public string ActiveSlideTitle =>
-        Driver.WaitFor(() =>
+        WaitFor(() =>
         {
-            var title = Driver.GetText(ActiveSlideTitleText).NormalizeSpaces();
+            var title = GetText(ActiveSlideTitleText).NormalizeSpaces();
             return title.Length > 0 ? title : null;
         }, "active slide has a title");
 
@@ -24,9 +24,11 @@ public sealed class InsightsPage(WebDriverWrapper driver) : BasePage(driver)
         for (var i = 1; i <= times; i++)
         {
             var before = ActiveSlideTitle;
-            Driver.Logger.Information("Next slide {Step}/{Times} from slide '{Title}'", i, times, before);
-            Driver.Click(NextArrow);
-            Driver.WaitUntil(() => ActiveSlideTitle != before, "the next slide is shown");
+            Logger.Information("Next slide {Step}/{Times} from slide '{Title}'", i, times, before);
+            Click(NextArrow);
+            WaitUntil(() => ActiveSlideTitle != before, "the next slide is shown");
+            // The slide is marked active as soon as it starts to move; acting before it stops can hit the wrong spot
+            WaitUntilStill(ActiveSlideReadMore, "the active slide");
         }
 
         return this;
@@ -35,10 +37,10 @@ public sealed class InsightsPage(WebDriverWrapper driver) : BasePage(driver)
     [AllureStep("Click 'Read More' on the active slide")]
     public ArticlePage ReadMore()
     {
-        Driver.Click(ActiveSlideReadMore);
+        Click(ActiveSlideReadMore);
         return Loaded(new ArticlePage(Driver));
     }
 
     protected override void WaitUntilLoaded() =>
-        Driver.WaitUntil(() => Driver.UrlContains(UrlPart), "Insights page is open");
+        WaitUntil(() => UrlContains(UrlPart), "Insights page is open");
 }

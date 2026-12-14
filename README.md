@@ -18,7 +18,7 @@ Test data: `TestAutomationFramework.Tests/TestData/testdata.json`. Locators: [Lo
 
 | Project | Layer | Contents |
 |---------|-------|----------|
-| `TestAutomationFramework.Core` | Core | `Config/` – settings from `appsettings.json` and `TAF_*` environment variables, checked once at start.<br>`Driver/` – `WebDriverFactory` (the only browser-specific code) and `WebDriverWrapper` (click, type, wait, scroll; every action waits and is logged).<br>`Logging/` – Serilog setup.<br>`Pages/BasePage`, `Testing/BaseTest` (browser per test, screenshot + HTML + URL on failure, Allure attachments).<br>`Validation/Check` – assertions as Allure steps, logged.<br>`Data/TestDataReader`, `Utils/` (downloads, diagnostics). |
+| `TestAutomationFramework.Core` | Core | `Config/` – settings from `appsettings.json` and `TAF_*` environment variables, checked once at start.<br>`Driver/` – `WebDriverFactory` (the only browser-specific code) and `WebDriverWrapper` (click, type, wait, scroll; every action waits and is logged).<br>`Logging/` – Serilog setup.<br>`Pages/BasePage` – base of every page object: click, type, scroll, read and explicit waits (all logged, done by `WebDriverWrapper`).<br>`Testing/BaseTest` (browser per test, screenshot + HTML + URL on failure, Allure attachments).<br>`Validation/Check` – assertions as Allure steps, logged.<br>`Data/TestDataReader`, `Utils/` (downloads, diagnostics). |
 | `TestAutomationFramework.Application` | Business | Page objects for epam.com (`Pages/`, `Components/`) and the test data model (`Data/`). No asserts. |
 | `TestAutomationFramework.Tests` | Tests | The test class, test data source, `appsettings.json`, test data JSON, Allure config. |
 
@@ -100,8 +100,9 @@ In `TestAutomationFramework.Tests/bin/Debug/net10.0/`:
 epam.com is behind Cloudflare bot protection. Sometimes it shows "Verify you are human" instead of the page,
 and the test fails with a timeout. The screenshot in the report shows this check.
 
-- **Firefox** (including Firefox-based browsers) is blocked every time when driven by WebDriver.
-  Chrome and Edge pass.
+- **Firefox** is blocked more often than Chrome. The check can also replace a page in the middle of a test
+  (e.g. the article page), so the test fails on a text check. The log then says
+  "The page is a Cloudflare bot check", and the screenshot shows it.
 - **Headless** runs are blocked as well.
 - Many runs in a row can trigger the check in Chrome too. Wait a few minutes and run again.
 - careers.epam.com also has a rate limit. After several runs in a row it shows "Rate limit exceeded"

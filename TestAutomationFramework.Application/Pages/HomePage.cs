@@ -16,7 +16,7 @@ public sealed class HomePage(WebDriverWrapper driver) : BasePage(driver)
     [AllureStep("Open the home page")]
     public HomePage Open()
     {
-        Driver.NavigateTo(Driver.Settings.BaseUrl);
+        NavigateTo(Settings.BaseUrl);
         return Loaded(this);
     }
 
@@ -30,28 +30,28 @@ public sealed class HomePage(WebDriverWrapper driver) : BasePage(driver)
     [AllureStep("Go to Careers")]
     public CareersPage GoToCareers()
     {
-        Driver.Click(CareersLink);
+        Click(CareersLink);
         return Loaded(new CareersPage(Driver));
     }
 
     [AllureStep("Go to Insights")]
     public InsightsPage GoToInsights()
     {
-        Driver.Click(InsightsLink);
+        Click(InsightsLink);
         return Loaded(new InsightsPage(Driver));
     }
 
     [AllureStep("Scroll down to the footer")]
     public HomePage ScrollToFooter()
     {
-        Driver.ScrollTo(Footer);
+        ScrollTo(Footer);
         return this;
     }
 
     [AllureStep("Click footer link {text}")]
     public HomePage ClickFooterLink(string text)
     {
-        Driver.Click(FooterLink(text));
+        Click(FooterLink(text));
         return this;
     }
 
@@ -61,7 +61,7 @@ public sealed class HomePage(WebDriverWrapper driver) : BasePage(driver)
     /// </summary>
     protected override void WaitUntilLoaded()
     {
-        Driver.WaitUntil(() => Driver.Url.StartsWith(Driver.Settings.BaseUrl, StringComparison.OrdinalIgnoreCase), "home page URL is open");
-        Driver.WaitVisible(TopNavigation, "home page top menu is visible");
+        WaitUntil(() => Url.StartsWith(Settings.BaseUrl, StringComparison.OrdinalIgnoreCase), "home page URL is open");
+        WaitVisible(TopNavigation, "home page top menu is visible");
     }
 }
