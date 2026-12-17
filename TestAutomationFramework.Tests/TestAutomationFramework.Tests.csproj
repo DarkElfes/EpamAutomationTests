@@ -24,6 +24,7 @@
   <ItemGroup>
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="allureConfig.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="allurerc.mjs" CopyToOutputDirectory="PreserveNewest" />
     <None Update="TestData\**\*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

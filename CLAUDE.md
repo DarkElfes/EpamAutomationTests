@@ -9,7 +9,8 @@ README.md has the full picture (structure, running, browsers, report) – read i
 - All tests: `dotnet test TestAutomationFramework.Tests --settings TestAutomationFramework.Tests/.runsettings`
 - One test: add `--filter "FullyQualifiedName~<TestName>"`
 - Other browser for one run: `$env:TAF_Browser = "edge"` (any setting: `TAF_` + path with `__`)
-- Without `--settings .runsettings` tests run but Allure writes nothing.
+- `--settings` only forces the Allure reporter when another one (e.g. CI) is detected; locally Allure works without it.
+- HTML report: `cd TestAutomationFramework.Tests/bin/Debug/net10.0`, then `npx allure generate allure-results`.
 
 ## Layer rules
 
@@ -29,5 +30,5 @@ README.md has the full picture (structure, running, browsers, report) – read i
 - careers.epam.com rate-limits after a few runs in a row: "Rate limit exceeded" page, or a search with no results (no filters on the page). Check the screenshot in `Diagnostics/` before debugging; wait several minutes before rerunning.
 - The site re-renders after load and can swallow clicks / clear inputs. Fix with a retry loop that checks the result (see `JobSearchPage.Search` / `SelectRemote`), not with longer timeouts.
 - `xunit.runner.visualstudio` is pinned to 2.8.2 on purpose – 3.x breaks Allure.Xunit. Don't upgrade it.
-- Logs, diagnostics, downloads go to `TestAutomationFramework.Tests/bin/Debug/net10.0/`; Allure results to `TestAutomationFramework.Tests/allure-results` (accumulate between runs).
+- Logs, diagnostics, downloads, `allure-results` and `allure-report` go to `TestAutomationFramework.Tests/bin/Debug/net10.0/`. Allure results accumulate between runs.
 - Shared build settings (TFM, nullable, SonarAnalyzer) are in `Directory.Build.props` – don't repeat them in csproj files. Don't add new Sonar warnings.

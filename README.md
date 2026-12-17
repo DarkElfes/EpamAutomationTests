@@ -36,7 +36,8 @@ From the repository root:
 dotnet test TestAutomationFramework.Tests --settings TestAutomationFramework.Tests/.runsettings
 ```
 
-`.runsettings` turns on the Allure reporter. Without it the tests run, but no report data is written.
+`.runsettings` forces the Allure reporter, in case another one (e.g. a CI one) is detected. Locally Allure turns on by itself,
+so `dotnet test TestAutomationFramework.Tests` is enough.
 
 Run one test:
 
@@ -67,15 +68,15 @@ e.g. `TAF_Timeouts__DefaultSeconds=30`. A wrong value stops the run at the first
 
 ## Allure report
 
-Test results are written to `TestAutomationFramework.Tests/allure-results` (set in `allureConfig.json`),
-not to `bin`. Build the report from the `TestAutomationFramework.Tests` folder, where `allurerc.mjs` is:
+Test results are written to `allure-results` in the build output folder (set in `allureConfig.json`), next to `Logs` and `Downloads`.
+The HTML report is a separate step. Build it from the same folder (`allurerc.mjs` is copied there):
 
 ```bash
-cd TestAutomationFramework.Tests
+cd TestAutomationFramework.Tests/bin/Debug/net10.0
 npx allure generate allure-results
 ```
 
-The report is `TestAutomationFramework.Tests/allure-report/index.html` – one self-contained file, opens with a double click.
+The report is `allure-report/index.html` in that folder – one self-contained file, opens with a double click.
 Each test shows its steps, checks and log; a failed test also has a screenshot, the page HTML and the URL.
 
 Results add up between runs. To report only the next run, delete them first:
